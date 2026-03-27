@@ -67,7 +67,7 @@
                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                     </svg>
-                                    {{ $store->start_date }} ~ {{ $store->end_date }}
+                                    {{ $store->start_date->format('Y-m-d') }} ~ {{ $store->end_date->format('Y-m-d') }}
                                 </div>
                                 <div class="flex items-center">
                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -127,8 +127,8 @@
                             <input type="date"
                                 x-model="selectedDate"
                                 @change="loadSlots($event.target.value)"
-                                min="{{ $store->start_date }}"
-                                max="{{ $store->end_date }}"
+                                min="{{ $store->start_date->format('Y-m-d') }}"
+                                max="{{ $store->end_date->format('Y-m-d') }}"
                                 class="w-full sm:w-auto border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
                         </div>
 

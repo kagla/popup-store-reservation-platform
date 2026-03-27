@@ -1,23 +1,16 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            예약 확인
-        </h2>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">예약 확인</h2>
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <form action="{{ route('reservations.store') }}" method="POST" x-data="{
-                    products: {{ json_encode($selectedProducts ?? []) }},
-                    get total() {
-                        return this.products.reduce((sum, p) => sum + p.price * p.quantity, 0);
-                    }
-                }">
+                <form action="{{ route('reservations.store') }}" method="POST">
                     @csrf
                     <input type="hidden" name="time_slot_id" value="{{ $timeSlot->id }}">
 
-                    <!-- Time Slot Info -->
+                    <!-- 예약 정보 -->
                     <div class="border-b border-gray-200 pb-4 mb-6">
                         <h3 class="text-lg font-semibold text-gray-800 mb-3">예약 정보</h3>
                         <div class="space-y-2">
@@ -40,38 +33,38 @@
                         </div>
                     </div>
 
-                    <!-- Products Selection -->
+                    <!-- 선택 상품 -->
                     <div class="border-b border-gray-200 pb-4 mb-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-3">상품 선택</h3>
-                        <div class="space-y-3">
-                            @foreach($timeSlot->popupStore->products as $product)
-                                <div class="flex items-center justify-between border border-gray-200 rounded-lg p-3"
-                                    x-data="{
-                                        included: products.some(p => p.id === {{ $product->id }}),
-                                        qty: (products.find(p => p.id === {{ $product->id }}) || {}).quantity || 0
-                                    }">
-                                    <div>
-                                        <p class="font-medium text-gray-900">{{ $product->name }}</p>
-                                        <p class="text-sm text-indigo-600">{{ number_format($product->price) }}원</p>
-                                        <p class="text-xs {{ $product->current_stock > 0 ? 'text-green-500' : 'text-red-500' }}">
-                                            재고: {{ $product->current_stock }}
-                                        </p>
-                                    </div>
-                                    @if($product->current_stock > 0)
-                                        <div class="flex items-center space-x-2">
-                                            <label class="text-sm text-gray-600">수량:</label>
-                                            <input type="number" name="products[{{ $product->id }}]"
-                                                value="{{ $selectedProducts->firstWhere('id', $product->id)?->quantity ?? 0 }}"
-                                                min="0" max="{{ $product->current_stock }}"
-                                                class="w-20 border-gray-300 rounded-md shadow-sm text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">선택 상품</h3>
+                        @if($selectedProducts->isEmpty())
+                            <p class="text-sm text-gray-500">선택한 상품이 없습니다. (입장 예약만 진행)</p>
+                            {{-- 상품 없이도 예약 가능하도록 더미 값 --}}
+                        @else
+                            <div class="space-y-3">
+                                @php $total = 0; @endphp
+                                @foreach($selectedProducts as $product)
+                                    @php $subtotal = $product->price * $product->quantity; $total += $subtotal; @endphp
+                                    <input type="hidden" name="products[{{ $product->id }}]" value="{{ $product->quantity }}">
+                                    <div class="flex justify-between items-center text-sm border border-gray-100 rounded-lg p-3">
+                                        <div>
+                                            <p class="font-medium text-gray-900">{{ $product->name }}</p>
+                                            <p class="text-indigo-600">{{ number_format($product->price) }}원 x {{ $product->quantity }}개</p>
                                         </div>
-                                    @endif
+                                        <span class="font-semibold text-gray-900">{{ number_format($subtotal) }}원</span>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="mt-4 pt-3 border-t border-gray-200">
+                                <div class="flex justify-between font-semibold text-gray-900 text-lg">
+                                    <span>합계</span>
+                                    <span>{{ number_format($total) }}원</span>
                                 </div>
-                            @endforeach
-                        </div>
+                            </div>
+                        @endif
                     </div>
 
-                    <!-- Actions -->
+                    <!-- 버튼 -->
                     <div class="flex justify-between items-center">
                         <a href="{{ route('stores.show', $timeSlot->popupStore) }}" class="text-sm text-gray-500 hover:text-gray-700">
                             돌아가기

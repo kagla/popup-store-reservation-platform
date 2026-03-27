@@ -53,6 +53,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/waiting/{queue}/cancel', [WaitingQueueController::class, 'cancel'])->name('waiting.cancel');
 });
 
+// Payment callbacks (이니시스에서 직접 호출 - auth 불필요)
+Route::post('/payment/return', [PaymentController::class, 'paymentReturn'])->name('payment.return');
+Route::get('/payment/close', [PaymentController::class, 'close'])->name('payment.close');
+
 // Admin routes
 Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])
     ->prefix('admin')

@@ -18,7 +18,24 @@ class ReservationController extends Controller
             return back()->with('error', '선택한 시간대가 만석입니다.');
         }
 
-        return view('reservations.create', compact('timeSlot'));
+        // Parse cart data from query string (products[id] = quantity)
+        $cartData = $request->get('products', []);
+        $selectedProducts = collect();
+        foreach ($cartData as $productId => $quantity) {
+            if ((int)$quantity > 0) {
+                $product = $timeSlot->popupStore->products->firstWhere('id', $productId);
+                if ($product) {
+                    $selectedProducts->push((object)[
+                        'id' => $product->id,
+                        'name' => $product->name,
+                        'price' => $product->price,
+                        'quantity' => (int)$quantity,
+                    ]);
+                }
+            }
+        }
+
+        return view('reservations.create', compact('timeSlot', 'selectedProducts'));
     }
 
     public function store(Request $request)
@@ -26,9 +43,20 @@ class ReservationController extends Controller
         $validated = $request->validate([
             'time_slot_id' => 'required|exists:time_slots,id',
             'products' => 'required|array|min:1',
-            'products.*.id' => 'required|exists:products,id',
-            'products.*.quantity' => 'required|integer|min:1',
+            'products.*' => 'integer|min:0',
         ]);
+
+        // Filter out zero-quantity products and build items array
+        $items = [];
+        foreach ($validated['products'] as $productId => $quantity) {
+            if ((int)$quantity > 0) {
+                $items[] = ['id' => (int)$productId, 'quantity' => (int)$quantity];
+            }
+        }
+
+        if (empty($items)) {
+            return back()->with('error', '상품을 1개 이상 선택해주세요.');
+        }
 
         $lockKey = 'reservation:lock:' . $validated['time_slot_id'];
 
@@ -39,7 +67,7 @@ class ReservationController extends Controller
         }
 
         try {
-            return DB::transaction(function () use ($validated, $request) {
+            return DB::transaction(function () use ($items, $validated, $request) {
                 $timeSlot = TimeSlot::lockForUpdate()->findOrFail($validated['time_slot_id']);
 
                 if (!$timeSlot->isAvailable()) {
@@ -49,7 +77,7 @@ class ReservationController extends Controller
                 $totalAmount = 0;
                 $productDetails = [];
 
-                foreach ($validated['products'] as $item) {
+                foreach ($items as $item) {
                     $product = Product::findOrFail($item['id']);
 
                     if (!$product->decrementStock($item['quantity'])) {
@@ -80,7 +108,7 @@ class ReservationController extends Controller
 
                 Cache::forget('stores.active');
 
-                foreach ($validated['products'] as $item) {
+                foreach ($items as $item) {
                     $product = Product::find($item['id']);
                     if ($product) {
                         event(new StockUpdated($product->id, $product->name, $product->current_stock, $timeSlot->popup_store_id));

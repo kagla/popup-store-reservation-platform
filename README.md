@@ -35,7 +35,7 @@
 | Frontend | Blade + Tailwind CSS + Alpine.js |
 | Database | SQLite (개발) / MySQL/PostgreSQL (운영) |
 | Cache & Queue | Redis |
-| 결제 | 토스페이먼츠 API |
+| 결제 | KG이니시스 웹표준결제 (테스트) |
 | 실시간 통신 | Laravel Reverb (WebSocket) |
 | QR 코드 | SimpleSoftwareIO/simple-qrcode |
 | 차트 | Chart.js |
@@ -85,9 +85,9 @@ REDIS_PORT=6379
 CACHE_STORE=redis
 QUEUE_CONNECTION=redis
 
-# 토스페이먼츠 테스트 키 (기본 테스트키 포함)
-TOSS_CLIENT_KEY=test_ck_D5GePWvyJnrK0W0k6q8gLzN97Eoq
-TOSS_SECRET_KEY=test_sk_zXLkKEypNArWmo50nX3lmeaxYG5R
+# KG이니시스 테스트 결제 (별도 설정 불필요 - 코드에 테스트 MID 내장)
+# MID: INIpayTest
+# Sign Key: SU5JTElURV9UUklQTEVERVNfS0VZU1RS
 
 # 실시간 알림 (Reverb)
 BROADCAST_CONNECTION=reverb
@@ -167,8 +167,8 @@ npm run dev
 2. **스토어 탐색**: 메인 페이지에서 활성 팝업스토어 목록 확인
 3. **스토어 상세**: 스토어 클릭 → 상품 확인 및 장바구니에 담기
 4. **날짜/시간 선택**: 방문 날짜 선택 → 사용 가능한 타임슬롯 확인 및 선택
-5. **예약**: "예약하기" 버튼 클릭 → 예약 확인 페이지에서 상품/수량 최종 확인
-6. **결제**: 토스페이먼츠 결제 위젯에서 테스트 결제 진행
+5. **예약**: "예약하기" 버튼 클릭 → 장바구니 내용 확인 후 "예약 확정"
+6. **결제**: KG이니시스 테스트 결제창에서 카드 결제 진행 (실제 결제 안됨)
 7. **QR 코드**: 결제 완료 후 예약 상세 페이지에서 QR 코드 확인
 8. **방문**: 팝업스토어 방문 시 QR 코드 제시
 
@@ -193,7 +193,7 @@ users              - 회원 (role: customer/admin)
 popup_stores       - 팝업스토어 (이름, 위치, 기간, 운영시간, 슬롯단위)
 products           - 상품 (스토어별, 가격, 재고, version)
 time_slots         - 타임슬롯 (날짜, 시간, 정원, 현재예약수)
-reservations       - 예약 (회원, 슬롯, 상태, 결제상태, QR코드)
+reservations       - 예약 (회원, 슬롯, 상태, 결제상태, QR코드, order_uid(UUID))
 reservation_products - 예약-상품 중간테이블 (수량, 단가)
 waiting_queue      - 대기열 (회원, 스토어, 대기번호, 만료시간)
 ```
@@ -261,7 +261,7 @@ Schedule::job(new ProcessWaitingQueue)->everyMinute();
 - `DB_CONNECTION`을 `mysql` 또는 `pgsql`로 변경
 - Redis 서버 연결 정보 확인
 - `QUEUE_CONNECTION=redis` 설정 후 큐 워커를 Supervisor로 관리
-- 토스페이먼츠 실거래 키로 교체
+- KG이니시스 실거래 MID/Sign Key로 교체 (`PaymentController.php`의 `$mid`, `$signKey`)
 - `APP_ENV=production`, `APP_DEBUG=false` 설정
 - `npm run build`로 프론트엔드 프로덕션 빌드
 - HTTPS 설정 및 `APP_URL` 업데이트

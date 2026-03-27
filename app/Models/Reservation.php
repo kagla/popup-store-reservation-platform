@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,6 +19,7 @@ class Reservation extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'order_uid',
         'user_id',
         'time_slot_id',
         'status',
@@ -28,6 +30,13 @@ class Reservation extends Model
         'checked_in',
         'checked_in_at',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Reservation $reservation) {
+            $reservation->order_uid = (string) Str::uuid();
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

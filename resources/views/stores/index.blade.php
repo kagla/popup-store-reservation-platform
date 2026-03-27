@@ -35,7 +35,7 @@
                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                     </svg>
-                                    {{ $store->start_date }} ~ {{ $store->end_date }}
+                                    {{ $store->start_date->format('Y-m-d') }} ~ {{ $store->end_date->format('Y-m-d') }}
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs text-gray-400">상품 {{ $store->products_count ?? $store->products->count() }}개</span>
@@ -77,7 +77,7 @@
                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                     </svg>
-                                    {{ $store->start_date }} ~ {{ $store->end_date }}
+                                    {{ $store->start_date->format('Y-m-d') }} ~ {{ $store->end_date->format('Y-m-d') }}
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs text-gray-400">상품 {{ $store->products_count ?? $store->products->count() }}개</span>

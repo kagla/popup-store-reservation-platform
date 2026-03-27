@@ -9,16 +9,17 @@ class StoreController extends Controller
 {
     public function index()
     {
-        $stores = Cache::remember('stores.active', 300, function () {
-            return PopupStore::where('status', 'active')
-                ->withCount('products')
-                ->latest()
-                ->get();
-        });
+        $activeStores = PopupStore::where('status', 'active')
+            ->withCount('products')
+            ->latest()
+            ->get();
 
-        $upcomingStores = PopupStore::where('status', 'upcoming')->latest()->get();
+        $upcomingStores = PopupStore::where('status', 'upcoming')
+            ->withCount('products')
+            ->latest()
+            ->get();
 
-        return view('stores.index', compact('stores', 'upcomingStores'));
+        return view('stores.index', compact('activeStores', 'upcomingStores'));
     }
 
     public function show(PopupStore $store)
@@ -38,7 +39,7 @@ class StoreController extends Controller
     {
         $date = $request->get('date', today()->toDateString());
         $slots = $store->timeSlots()
-            ->where('date', $date)
+            ->whereDate('date', $date)
             ->orderBy('start_time')
             ->get();
 
